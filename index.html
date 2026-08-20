@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Souled Store — Spend File, Issue №1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14161F;
+    --paper:#FFFDF7;
+    --cover:#241534;
+    --cover-2:#341f4a;
+    --pop-red:#FF3B5C;
+    --pop-yellow:#FFD23F;
+    --muted:#B7AFC9;
+    --line:#14161F;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 18% 12%, rgba(255,255,255,0.05) 0, transparent 45%),
+      linear-gradient(160deg, var(--cover) 0%, var(--cover-2) 100%);
+    font-family:'Inter',sans-serif;
+    color:var(--paper);
+    padding:36px 18px 56px;
+    min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  /* halftone texture strip */
+  .halftone{
+    height:10px;
+    background-image:radial-gradient(circle, rgba(255,255,255,0.35) 1.2px, transparent 1.3px);
+    background-size:9px 9px;
+    opacity:.5;
+    margin-bottom:22px;
+    border-radius:2px;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--pop-yellow);
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:8px;height:8px;
+    background:var(--pop-red);
+    display:inline-block;
+    border-radius:50%;
+  }
+
+  h1{
+    font-family:'Anton',sans-serif;
+    font-weight:400;
+    font-size:clamp(34px,6vw,58px);
+    line-height:0.98;
+    letter-spacing:.01em;
+    margin:0 0 10px;
+    color:var(--paper);
+    text-shadow:3px 3px 0 var(--pop-red);
+  }
+  .sub{
+    font-size:15px;
+    color:var(--muted);
+    max-width:520px;
+    margin:0 0 34px;
+    line-height:1.5;
+  }
+  .sub b{color:var(--paper);}
+
+  .panels{
+    display:flex;
+    gap:16px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  .panels .panel{flex:1 1 260px;}
+  @media(max-width:720px){ .panels{flex-direction:column;} }
+
+  .panel{
+    background:var(--paper);
+    color:var(--ink);
+    border:3px solid var(--ink);
+    border-radius:4px;
+    padding:20px 18px 18px;
+    position:relative;
+    opacity:0;
+    transform:translateY(14px);
+    animation:rise .55s ease forwards;
+    box-shadow:6px 6px 0 rgba(0,0,0,0.28);
+  }
+  .panel:nth-child(1){animation-delay:.05s;}
+  .panel:nth-child(2){animation-delay:.2s;}
+  .panel:nth-child(3){animation-delay:.35s;}
+  @keyframes rise{to{opacity:1;transform:translateY(0);}}
+
+  .panel .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    color:#6b6478;
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .panel .icon{width:34px;height:34px;margin-bottom:12px;}
+  .panel h3{
+    font-family:'Anton',sans-serif;
+    font-weight:400;
+    font-size:20px;
+    margin:0 0 10px;
+    letter-spacing:.01em;
+  }
+  .panel .cap{
+    display:inline-block;
+    background:var(--pop-yellow);
+    border:2px solid var(--ink);
+    border-radius:3px;
+    padding:6px 9px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    font-weight:600;
+    line-height:1.45;
+  }
+
+  .connector{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:6px;
+    margin:6px 0 16px;
+  }
+  .connector span{
+    width:5px;height:5px;border-radius:50%;
+    background:var(--muted);opacity:.5;
+  }
+
+  .tbc{
+    border:3px dashed var(--pop-yellow);
+    border-radius:4px;
+    padding:26px 22px;
+    text-align:center;
+    cursor:pointer;
+    background:rgba(255,255,255,0.03);
+    transition:background .2s ease;
+    user-select:none;
+  }
+  .tbc:hover{background:rgba(255,255,255,0.06);}
+  .tbc .mark{
+    font-family:'Anton',sans-serif;
+    font-size:46px;
+    color:var(--pop-yellow);
+    line-height:1;
+    margin-bottom:6px;
+  }
+  .tbc .prompt{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .reveal{
+    display:none;
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px solid rgba(255,255,255,0.15);
+    text-align:left;
+  }
+  .reveal.show{display:block;animation:rise .4s ease forwards;}
+  .reveal h4{
+    font-family:'Anton',sans-serif;
+    font-weight:400;
+    font-size:22px;
+    color:var(--paper);
+    margin:0 0 8px;
+  }
+  .reveal p{
+    font-size:14.5px;
+    color:var(--muted);
+    line-height:1.6;
+    margin:0 0 18px;
+    max-width:560px;
+  }
+  .cta{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-decoration:none;
+    color:var(--ink);
+    background:var(--pop-red);
+    border:2px solid var(--ink);
+    padding:10px 16px;
+    border-radius:3px;
+    box-shadow:4px 4px 0 rgba(0,0,0,0.3);
+    cursor:pointer;
+  }
+
+  .notes-panel{
+    display:none;
+    margin-top:16px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:4px;
+    padding:18px 20px;
+    max-width:600px;
+  }
+  .notes-panel.show{display:block;animation:rise .35s ease forwards;}
+  .notes-panel .notes-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--pop-yellow);
+    margin-bottom:10px;
+  }
+  .notes-panel p{
+    font-size:14px;
+    line-height:1.65;
+    color:var(--paper);
+    margin:0 0 12px;
+  }
+  .notes-panel .sig{
+    font-size:13px;
+    color:var(--muted);
+    margin-top:14px;
+  }
+  .reply-options{
+    margin-top:18px;
+    padding-top:16px;
+    border-top:1px dashed rgba(255,255,255,0.2);
+  }
+  .reply-options .ro-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+
+  footer{
+    margin-top:38px;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.7;
+    border-top:1px solid rgba(255,255,255,0.12);
+    padding-top:16px;
+  }
+  footer .src{font-family:'IBM Plex Mono',monospace;font-size:11px;opacity:.85;}
+
+  .contact-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .cta.ghost{
+    background:transparent;
+    color:var(--paper);
+    border:2px solid var(--paper);
+    box-shadow:none;
+    cursor:pointer;
+  }
+  .cta.link{
+    background:transparent;
+    color:var(--pop-yellow);
+    border:2px solid var(--pop-yellow);
+    box-shadow:none;
+  }
+  .direct-email{
+    margin-top:12px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    color:var(--muted);
+  }
+  .direct-email span{
+    color:var(--paper);
+    border-bottom:1px dotted var(--muted);
+    cursor:pointer;
+  }
+  .copied-toast{
+    display:none;
+    margin-top:8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--pop-yellow);
+  }
+  .copied-toast.show{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="halftone"></div>
+  <div class="eyebrow">An unsolicited dossier · Issue №1</div>
+  <h1>THE SOULED STORE:<br>SPEND FILE</h1>
+  <p class="sub">For Chirag — three entities, built entirely from <b>public reporting</b>. Nothing here is guessed. If something's off, that's useful to know too.</p>
+  <p class="sub" style="margin-top:-20px;font-size:12.5px;">Quick context: this is a candidate working through a live sales case study — not a Volopay pitch, nothing to buy here. Just homework, shared because a paragraph felt like a worse way to show it.</p>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="tag">Entity 01</div>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10h16V9"/><path d="M9 19v-6h6v6"/><path d="M3 9h18"/></svg>
+      <h3>TSS Core</h3>
+      <span class="cap">40+ stores · ₹492 Cr FY25 (+37% YoY)</span>
+    </div>
+    <div class="panel">
+      <div class="tag">Entity 02</div>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8"><path d="M9 15l6-6"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="7" r="3"/></svg>
+      <h3>Redwolf</h3>
+      <span class="cap">Acquired April 2025</span>
+    </div>
+    <div class="panel">
+      <div class="tag">Entity 03</div>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#14161F" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18 14 14 0 010-18z"/></svg>
+      <h3>US Outpost</h3>
+      <span class="cap">Site live 2025 · Middle East store planned</span>
+    </div>
+  </div>
+
+  <div class="connector"><span></span><span></span><span></span></div>
+
+  <div class="tbc" id="tbc" onclick="document.getElementById('r').classList.toggle('show'); this.querySelector('.prompt').textContent = this.querySelector('.prompt').textContent.includes('tap') ? 'ISSUE №2, BELOW' : 'TAP TO REOPEN';">
+    <div class="mark">?</div>
+    <div class="prompt">Three entities. Tap to open Issue №2.</div>
+    <div class="reveal" id="r">
+      <h4>How many books, really?</h4>
+      <p>TSS, Redwolf, and the US entity — one consolidated view of spend across all three, or a few sets still getting stitched together at close? Genuinely don't know, which is the whole point of asking.</p>
+
+      <div class="contact-row" onclick="event.stopPropagation()">
+        <button class="cta" id="notesBtn" onclick="toggleNotes()" type="button">REPLY & COMPARE NOTES →</button>
+      </div>
+
+      <div class="notes-panel" id="notesPanel" onclick="event.stopPropagation()">
+        <div class="notes-label">Notes — comparing what I found with what's actually true</div>
+        <p>Quick honesty check before anything else: this is a candidate working through a live sales case study, not a real pitch. Treat what follows as one person comparing notes, not a script.</p>
+        <p>From the outside, TSS looks like it's carrying three sets of financial gravity at once this year — the core retail business, Redwolf freshly folded in, and a US entity just getting its footing. My working assumption is that keeping card and vendor spend visible in one place gets harder with each addition: more approval chains, more reconciliation at every close, more places for a number to go quiet.</p>
+        <p>I don't know if that's actually where the pressure sits for your team, or if it's already handled well. That's the real question underneath this whole exercise. If it's live, I'd value ten minutes to understand it properly. If it's not, I'd still rather know I read it wrong than not ask.</p>
+        <div class="sig">— Surendar P</div>
+
+        <div class="reply-options">
+          <div class="ro-label">Want to actually reply? Pick whichever works —</div>
+          <div class="contact-row">
+            <a class="cta" id="mailtoBtn" href="mailto:surendarp07@gmail.com?subject=Re%3A%20one%20combined%20view%20or%20three%20books%3F&body=Chirag%20%E2%80%94%0D%0A%0D%0A">EMAIL ME DIRECTLY</a>
+            <button class="cta ghost" id="copyBtn" onclick="copyEmail()" type="button">COPY EMAIL</button>
+            <a class="cta link" href="https://linkedin.com/in/surendar-p-a5710337b" target="_blank" rel="noopener">CONNECT ON LINKEDIN</a>
+          </div>
+          <div class="direct-email">Email button opens whatever mail app is default on your device — if that's not where you want to reply, tap "Copy email" instead. Direct: <span id="emailText">surendarp07@gmail.com</span></div>
+          <div class="copied-toast" id="toast">Copied to clipboard</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Built from public sources, not assumptions:
+    <div class="src">Entrackr · Indian Retailer · Tracxn · CEO Vine (company profile &amp; funding coverage)</div>
+    This isn't a demo — just what turned up while doing the homework before asking for 20 minutes.
+    <div class="src" style="margin-top:8px;">Surendar P · surendarp07@gmail.com · linkedin.com/in/surendar-p-a5710337b</div>
+  </footer>
+</div>
+
+<script>
+  function toggleNotes(){
+    const panel = document.getElementById('notesPanel');
+    panel.classList.toggle('show');
+    const btn = document.getElementById('notesBtn');
+    btn.textContent = panel.classList.contains('show') ? 'HIDE NOTES ↑' : 'REPLY & COMPARE NOTES →';
+  }
+  function copyEmail(){
+    const email = document.getElementById('emailText').textContent.trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(email).then(showToast, () => fallbackCopy(email));
+    } else {
+      fallbackCopy(email);
+    }
+  }
+  function fallbackCopy(email){
+    const ta = document.createElement('textarea');
+    ta.value = email;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    showToast();
+  }
+  function showToast(){
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+  document.getElementById('emailText').addEventListener('click', copyEmail);
+</script>
+</body>
+</html>
